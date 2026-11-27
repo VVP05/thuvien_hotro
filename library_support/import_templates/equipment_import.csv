@@ -1,0 +1,11 @@
+code,name,location,active
+TL-PC-001,Máy tra cứu OPAC phòng đọc tầng 1,Phòng đọc tầng 1,True
+TL-PC-002,Máy tra cứu OPAC phòng đọc tầng 2,Phòng đọc tầng 2,True
+TL-KIOSK-001,Kiosk tự mượn trả tài liệu,Quầy tự phục vụ,True
+TL-CARD-001,Máy đọc thẻ thư viện,Quầy thủ thư,True
+TL-PRINT-001,Máy in tài liệu cho bạn đọc,Khu vực photocopy,True
+TL-SCAN-001,Máy quét tài liệu,Phòng tư liệu,True
+TL-PROJ-001,Máy chiếu phòng seminar,Phòng seminar,True
+TL-WIFI-001,Hệ thống Wi-Fi khu vực đọc,Toàn bộ khu vực đọc,True
+TL-SOUND-001,Hệ thống loa phòng hội thảo,Phòng hội thảo,True
+TL-CHECKOUT-001,Cổng tự check-out tài liệu,Cổng ra thư viện,True

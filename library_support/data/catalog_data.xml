@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="equipment_pc_reading_1" model="support.equipment">
+        <field name="code">TL-PC-001</field>
+        <field name="name">Máy tra cứu OPAC phòng đọc tầng 1</field>
+        <field name="location">Phòng đọc tầng 1</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_pc_reading_2" model="support.equipment">
+        <field name="code">TL-PC-002</field>
+        <field name="name">Máy tra cứu OPAC phòng đọc tầng 2</field>
+        <field name="location">Phòng đọc tầng 2</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_self_borrow" model="support.equipment">
+        <field name="code">TL-KIOSK-001</field>
+        <field name="name">Kiosk tự mượn trả tài liệu</field>
+        <field name="location">Quầy tự phục vụ</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_library_card_reader" model="support.equipment">
+        <field name="code">TL-CARD-001</field>
+        <field name="name">Máy đọc thẻ thư viện</field>
+        <field name="location">Quầy thủ thư</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_printer" model="support.equipment">
+        <field name="code">TL-PRINT-001</field>
+        <field name="name">Máy in tài liệu cho bạn đọc</field>
+        <field name="location">Khu vực photocopy</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_scanner" model="support.equipment">
+        <field name="code">TL-SCAN-001</field>
+        <field name="name">Máy quét tài liệu</field>
+        <field name="location">Phòng tư liệu</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_projector" model="support.equipment">
+        <field name="code">TL-PROJ-001</field>
+        <field name="name">Máy chiếu phòng seminar</field>
+        <field name="location">Phòng seminar</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_wifi" model="support.equipment">
+        <field name="code">TL-WIFI-001</field>
+        <field name="name">Hệ thống Wi-Fi khu vực đọc</field>
+        <field name="location">Toàn bộ khu vực đọc</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_lou" model="support.equipment">
+        <field name="code">TL-SOUND-001</field>
+        <field name="name">Hệ thống loa phòng hội thảo</field>
+        <field name="location">Phòng hội thảo</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="equipment_self_checkout" model="support.equipment">
+        <field name="code">TL-CHECKOUT-001</field>
+        <field name="name">Cổng tự check-out tài liệu</field>
+        <field name="location">Cổng ra thư viện</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="issue_type_opac" model="support.issue.type">
+        <field name="name">Không truy cập hoặc tìm kiếm được OPAC</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_network" model="support.issue.type">
+        <field name="name">Không kết nối được Wi-Fi hoặc mạng thư viện</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_print" model="support.issue.type">
+        <field name="name">Máy in kẹt giấy hoặc không in được</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_scanner" model="support.issue.type">
+        <field name="name">Máy quét tài liệu không hoạt động</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_card" model="support.issue.type">
+        <field name="name">Không đọc được thẻ thư viện</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_borrow_return" model="support.issue.type">
+        <field name="name">Lỗi mượn/trả tài liệu tự phục vụ</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_projector" model="support.issue.type">
+        <field name="name">Máy chiếu hoặc âm thanh phòng seminar lỗi</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="issue_type_software" model="support.issue.type">
+        <field name="name">Cần cài đặt hoặc cập nhật phần mềm thư viện</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

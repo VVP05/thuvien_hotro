@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_library_support" model="ir.module.category">
+        <field name="name">Hỗ trợ thiết bị</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="privilege_library_support" model="res.groups.privilege">
+        <field name="name">Hỗ trợ thiết bị</field>
+        <field name="category_id" ref="module_category_library_support"/>
+    </record>
+
+    <record id="group_support_technician" model="res.groups">
+        <field name="name">Hỗ trợ: Nhân viên kỹ thuật</field>
+        <field name="privilege_id" ref="privilege_library_support"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_support_manager" model="res.groups">
+        <field name="name">Hỗ trợ: Quản lý</field>
+        <field name="privilege_id" ref="privilege_library_support"/>
+        <field name="implied_ids" eval="[(4, ref('group_support_technician'))]"/>
+    </record>
+
+    <record id="group_support_admin" model="res.groups">
+        <field name="name">Hỗ trợ: Quản trị</field>
+        <field name="privilege_id" ref="privilege_library_support"/>
+        <field name="implied_ids" eval="[(4, ref('group_support_manager'))]"/>
+    </record>
+
+    <!-- Quản trị hệ thống mặc định có toàn quyền module này -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_support_admin'))]"/>
+    </record>
+
+</odoo>

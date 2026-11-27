@@ -1,0 +1,15 @@
+id,name,model_id/id,group_id/id,operation,domain
+access_ticket_portal,support.ticket portal,model_support_ticket,base.group_portal,cr,"[('requester_id', '=', user.partner_id.id)]"
+access_ticket_technician,support.ticket technician,model_support_ticket,group_support_technician,ru,"[('assignee_id', '=', user.id)]"
+access_ticket_manager,support.ticket manager,model_support_ticket,group_support_manager,crud,
+access_equipment_portal,support.equipment portal,model_support_equipment,base.group_portal,r,"[('active', '=', True)]"
+access_equipment_technician,support.equipment technician,model_support_equipment,group_support_technician,r,
+access_equipment_admin,support.equipment admin,model_support_equipment,group_support_admin,crud,
+access_issue_type_portal,support.issue type portal,model_support_issue_type,base.group_portal,r,"[('active', '=', True)]"
+access_issue_type_technician,support.issue.type technician,model_support_issue_type,group_support_technician,r,
+access_issue_type_admin,support.issue.type admin,model_support_issue_type,group_support_admin,crud,
+access_progress_technician,support.ticket.progress technician,model_support_ticket_progress,group_support_technician,cr,
+access_progress_manager,support.ticket.progress manager,model_support_ticket_progress,group_support_manager,crud,
+access_progress_portal,support.ticket.progress portal,model_support_ticket_progress,base.group_portal,r,"[('ticket_id.requester_id', '=', user.partner_id.id)]"
+access_assignment_log_technician,support.ticket.assignment.log technician,model_support_ticket_assignment_log,group_support_technician,r,"[('ticket_id.assignee_id', '=', user.id)]"
+access_assignment_log_manager,support.ticket.assignment.log manager,model_support_ticket_assignment_log,group_support_manager,r,

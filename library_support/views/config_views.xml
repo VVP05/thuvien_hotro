@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_equipment_list" model="ir.ui.view">
+        <field name="name">support.equipment.list</field>
+        <field name="model">support.equipment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="location"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_equipment_form" model="ir.ui.view">
+        <field name="name">support.equipment.form</field>
+        <field name="model">support.equipment</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="location"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="report_url" widget="url" readonly="1"/>
+                            <field name="qr_code" widget="image" readonly="1"
+                                   class="oe_avatar" options="{'size': [256, 256]}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_issue_type_list" model="ir.ui.view">
+        <field name="name">support.issue.type.list</field>
+        <field name="model">support.issue.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_equipment" model="ir.actions.act_window">
+        <field name="name">Thiết bị</field>
+        <field name="res_model">support.equipment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_issue_type" model="ir.actions.act_window">
+        <field name="name">Loại sự cố</field>
+        <field name="res_model">support.issue.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_config" name="Cấu hình" parent="menu_support_root"
+              sequence="90" groups="library_support.group_support_admin"/>
+    <menuitem id="menu_equipment" name="Thiết bị" parent="menu_config"
+              action="action_equipment" sequence="10"/>
+    <menuitem id="menu_issue_type" name="Loại sự cố" parent="menu_config"
+              action="action_issue_type" sequence="20"/>
+</odoo>

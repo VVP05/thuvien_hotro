@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ticket_list" model="ir.ui.view">
+        <field name="name">support.ticket.list</field>
+        <field name="model">support.ticket</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="requester_id"/>
+                <field name="equipment_id"/>
+                <field name="issue_type_id"/>
+                <field name="priority" widget="priority"/>
+                <field name="assignee_id"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ticket_form" model="ir.ui.view">
+        <field name="name">support.ticket.form</field>
+        <field name="model">support.ticket</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_receive" string="Tiếp nhận" type="object" class="btn-primary"
+                            invisible="state != 'new'" groups="library_support.group_support_manager"/>
+                    <button name="action_reject" string="Từ chối" type="object"
+                            invisible="state not in ('new', 'received')"
+                            groups="library_support.group_support_manager"/>
+                    <button name="action_assign" string="Phân công" type="object" class="btn-primary"
+                            invisible="state not in ('received', 'assignment_declined') and (state != 'problem' or assignee_id)"
+                            groups="library_support.group_support_manager"/>
+                    <button name="action_accept_assignment" string="Xác nhận nhận việc"
+                            type="object" class="btn-primary"
+                            invisible="state != 'assigned' or assignee_id != uid"
+                            groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                    <button name="action_decline_assignment" string="Báo chưa sẵn sàng"
+                            type="object"
+                            invisible="state != 'assigned' or assignee_id != uid"
+                            groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                    <button name="action_start" string="Bắt đầu xử lý" type="object" class="btn-primary"
+                            invisible="state != 'accepted' or assignee_id != uid"
+                            groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                    <button name="action_problem" string="Báo gặp vấn đề" type="object"
+                            invisible="state != 'in_progress' or assignee_id != uid"
+                            groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                    <button name="action_resume" string="Tiếp tục xử lý" type="object"
+                            invisible="state != 'problem' or escalation_status == 'requested'"
+                            groups="library_support.group_support_manager"/>
+                    <button name="action_reassign" string="Đổi người phụ trách" type="object"
+                            invisible="state not in ('assigned', 'problem', 'in_progress') or not assignee_id"
+                            groups="library_support.group_support_manager"/>
+                    <button name="action_done" string="Hoàn thành" type="object" class="btn-primary"
+                            invisible="state != 'in_progress' or assignee_id != uid"
+                            groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                    <button name="action_close" string="Xác minh và đóng" type="object" class="btn-primary"
+                            invisible="state != 'done'" groups="library_support.group_support_manager"/>
+                    <field name="state" widget="statusbar"
+                           readonly="1"
+                           statusbar_visible="new,received,rejected,assigned,accepted,in_progress,done,closed"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="title" readonly="1"/>
+                            <field name="requester_id" readonly="1"/>
+                            <field name="equipment_id" readonly="1"/>
+                            <field name="issue_type_id" readonly="1"/>
+                            <field name="priority" widget="priority" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="technician_suggestion" readonly="1"
+                                   invisible="state not in ('received', 'assignment_declined', 'problem')"
+                                   groups="library_support.group_support_manager"/>
+                            <field name="assignee_id"
+                                   invisible="state in ('new', 'rejected')"
+                                   readonly="state not in ('received', 'assignment_declined') and not (state == 'problem' and not assignee_id)"
+                                   groups="library_support.group_support_manager"/>
+                            <field name="assignee_id" readonly="1"
+                                   invisible="state in ('new', 'rejected')"
+                                   groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                            <field name="received_by_id"/>
+                            <field name="received_at" invisible="state == 'new'"/>
+                            <field name="assigned_at"
+                                   invisible="state in ('new', 'received', 'rejected')"/>
+                            <field name="started_at"
+                                   invisible="state in ('new', 'received', 'rejected', 'assigned', 'assignment_declined', 'accepted')"/>
+                            <field name="completed_at" invisible="state not in ('done', 'closed')"/>
+                            <field name="closed_at" invisible="state != 'closed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Mô tả sự cố">
+                            <field name="description" readonly="1"/>
+                        </page>
+                        <page string="Xử lý"
+                              invisible="state in ('new', 'received', 'rejected', 'assignment_declined')">
+                            <group groups="library_support.group_support_technician,!library_support.group_support_manager">
+                                <field name="diagnosis" readonly="state != 'in_progress'"/>
+                                <field name="cause" readonly="state != 'in_progress'"/>
+                                <field name="solution" readonly="state != 'in_progress'"/>
+                                <field name="result" readonly="state != 'in_progress'"/>
+                            </group>
+                            <group groups="library_support.group_support_manager">
+                                <field name="diagnosis" readonly="1"/>
+                                <field name="cause" readonly="1"/>
+                                <field name="solution" readonly="1"/>
+                                <field name="result" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Đổi người phụ trách"
+                              invisible="state not in ('assigned', 'in_progress', 'problem')"
+                              groups="library_support.group_support_manager">
+                            <group>
+                                <field name="technician_suggestion" readonly="1"/>
+                                <field name="reassignment_assignee_id"/>
+                                <field name="reassignment_reason"/>
+                            </group>
+                        </page>
+                        <page string="Lịch sử phân công"
+                              invisible="state in ('new', 'received')"
+                              groups="library_support.group_support_manager,library_support.group_support_technician">
+                            <field name="assignment_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="event"/>
+                                    <field name="previous_assignee_id"/>
+                                    <field name="new_assignee_id"/>
+                                    <field name="user_id"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Phản hồi phân công"
+                              invisible="state not in ('assigned', 'assignment_declined')">
+                            <group groups="library_support.group_support_technician,!library_support.group_support_manager">
+                                <field name="assignment_declined_by_id" readonly="1"/>
+                                <field name="assignment_decline_reason"
+                                       readonly="state != 'assigned' or assignee_id != uid"
+                                       placeholder="Nhập lý do nếu chưa thể nhận việc"/>
+                            </group>
+                            <group groups="library_support.group_support_manager">
+                                <field name="assignment_declined_by_id" readonly="1"/>
+                                <field name="assignment_decline_reason" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Tiến độ"
+                              invisible="state in ('new', 'received', 'rejected', 'assignment_declined')">
+                            <group groups="library_support.group_support_technician,!library_support.group_support_manager">
+                                <field name="progress" readonly="state != 'in_progress'"/>
+                                <field name="progress_note"
+                                       invisible="state != 'in_progress'"/>
+                            </group>
+                            <group groups="library_support.group_support_manager">
+                                <field name="progress" readonly="1"/>
+                            </group>
+                            <button name="action_update_progress" string="Lưu cập nhật tiến độ"
+                                    type="object"
+                                    invisible="state != 'in_progress' or assignee_id != uid"
+                                    groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                            <field name="progress_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="user_id"/>
+                                    <field name="progress"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Yêu cầu hỗ trợ"
+                              invisible="state != 'problem' and escalation_status == 'not_requested'"
+                              groups="library_support.group_support_technician,!library_support.group_support_manager">
+                            <group>
+                                <field name="escalation_status" readonly="1"/>
+                                <field name="escalated_to_id"
+                                       readonly="escalation_status != 'not_requested' or assignee_id != uid"/>
+                                <field name="escalation_reason"
+                                       readonly="escalation_status != 'not_requested' or assignee_id != uid"/>
+                                <field name="escalation_result" readonly="1"/>
+                            </group>
+                            <button name="action_request_support" string="Xin hỗ trợ" type="object"
+                                    invisible="state != 'problem' or escalation_status == 'requested' or assignee_id != uid"
+                                    groups="library_support.group_support_technician,!library_support.group_support_manager"/>
+                        </page>
+                        <page string="Xử lý yêu cầu hỗ trợ"
+                              invisible="escalation_status not in ('requested', 'resolved')"
+                              groups="library_support.group_support_manager">
+                            <group>
+                                <field name="escalation_status" readonly="1"/>
+                                <field name="escalated_to_id" readonly="1"/>
+                                <field name="escalation_reason" readonly="1"/>
+                                <field name="escalation_result"
+                                       readonly="escalation_status != 'requested' or escalated_to_id != uid"/>
+                            </group>
+                            <button name="action_resolve_support" string="Ghi nhận hỗ trợ" type="object"
+                                    invisible="escalation_status != 'requested' or escalated_to_id != uid"
+                                    groups="library_support.group_support_manager"/>
+                        </page>
+                        <page string="Từ chối"
+                              invisible="state not in ('new', 'received', 'rejected')"
+                              groups="library_support.group_support_manager">
+                            <field name="rejection_reason"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ticket_search" model="ir.ui.view">
+        <field name="name">support.ticket.search</field>
+        <field name="model">support.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="requester_id"/>
+                <field name="equipment_id"/>
+                <filter name="f_new" string="Mới" domain="[('state', '=', 'new')]"/>
+                <filter name="f_open" string="Đang mở"
+                        domain="[('state', 'not in', ('rejected', 'closed'))]"/>
+                <filter name="f_mine" string="Việc của tôi" domain="[('assignee_id', '=', uid)]"/>
+                <group>
+                    <filter name="g_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="g_priority" string="Mức ưu tiên"
+                            context="{'group_by': 'priority'}"/>
+                    <filter name="g_type" string="Loại sự cố" context="{'group_by': 'issue_type_id'}"/>
+                    <filter name="g_equipment" string="Thiết bị" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="g_assignee" string="NV kỹ thuật" context="{'group_by': 'assignee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ticket_graph" model="ir.ui.view">
+        <field name="name">support.ticket.graph</field>
+        <field name="model">support.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Thống kê yêu cầu hỗ trợ" type="bar"
+                   js_class="library_support_ticket_graph">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_ticket_pivot" model="ir.ui.view">
+        <field name="name">support.ticket.pivot</field>
+        <field name="model">support.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Thống kê yêu cầu hỗ trợ">
+                <field name="state" type="row"/>
+                <field name="assignee_id" type="row"/>
+                <field name="priority" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_ticket" model="ir.actions.act_window">
+        <field name="name">Yêu cầu hỗ trợ</field>
+        <field name="res_model">support.ticket</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ticket_report" model="ir.actions.act_window">
+        <field name="name">Thống kê yêu cầu</field>
+        <field name="res_model">support.ticket</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="search_view_id" ref="view_ticket_search"/>
+        <field name="context">{'search_default_g_state': 1}</field>
+    </record>
+
+    <menuitem id="menu_support_root" name="Hỗ trợ thiết bị" sequence="10"
+              groups="library_support.group_support_technician,library_support.group_support_manager,library_support.group_support_admin"/>
+    <menuitem id="menu_ticket" name="Yêu cầu hỗ trợ" parent="menu_support_root"
+              action="action_ticket" sequence="10"/>
+    <menuitem id="menu_ticket_report" name="Thống kê yêu cầu"
+              parent="menu_support_root" action="action_ticket_report"
+              sequence="20" groups="library_support.group_support_manager"/>
+</odoo>

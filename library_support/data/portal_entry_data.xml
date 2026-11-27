@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="portal_entry_support_requests" model="portal.entry">
+        <field name="name">Yêu cầu hỗ trợ thiết bị</field>
+        <field name="description">Tạo yêu cầu mới và theo dõi tình trạng xử lý.</field>
+        <field name="url">/my/support-requests</field>
+        <field name="sequence">40</field>
+        <field name="is_config_card" eval="True"/>
+    </record>
+</odoo>

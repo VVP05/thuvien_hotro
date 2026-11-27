@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_support_requests" name="Yêu cầu hỗ trợ của tôi">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <h2 class="mb-0">Yêu cầu hỗ trợ của tôi</h2>
+                    <a href="/my/support-requests/new" class="btn btn-primary">
+                        Tạo yêu cầu
+                    </a>
+                </div>
+                <div t-if="not tickets" class="alert alert-info">
+                    Bạn chưa có yêu cầu hỗ trợ nào.
+                </div>
+                <div t-if="tickets" class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Mã yêu cầu</th>
+                                <th>Tiêu đề</th>
+                                <th>Thiết bị</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="tickets" t-as="ticket">
+                                <td>
+                                    <a t-att-href="'/my/support-requests/%s' % ticket.id">
+                                        <span t-field="ticket.name"/>
+                                    </a>
+                                </td>
+                                <td><span t-field="ticket.title"/></td>
+                                <td><span t-field="ticket.equipment_id"/></td>
+                                <td><span t-out="state_labels.get(ticket.state, ticket.state)"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_support_request_form" name="Gửi yêu cầu hỗ trợ">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <a href="/my/support-requests" class="btn btn-link px-0 mb-2">
+                            ← Danh sách yêu cầu
+                        </a>
+                        <h2 class="mb-4">Báo sự cố thiết bị</h2>
+                        <div t-if="errors" class="alert alert-danger" role="alert">
+                            <ul class="mb-0">
+                                <li t-foreach="errors" t-as="error" t-out="error"/>
+                            </ul>
+                        </div>
+                        <form t-att-action="form_action" method="post"
+                              class="card card-body shadow-sm">
+                            <input type="hidden" name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Tiêu đề</label>
+                                <input id="title" name="title" type="text"
+                                       class="form-control" required="required"
+                                       t-att-value="values.get('title')"/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="equipment_code" class="form-label">Mã thiết bị</label>
+                                <t t-if="equipment_locked">
+                                    <input type="hidden" name="equipment_id"
+                                           t-att-value="values.get('equipment_id')"/>
+                                    <input id="equipment_code" type="text"
+                                           class="form-control" readonly="readonly"
+                                           t-att-value="selected_equipment_label"/>
+                                </t>
+                                <t t-else="">
+                                    <input id="equipment_code" name="equipment_code"
+                                           type="text" class="form-control"
+                                           placeholder="Ví dụ: PC-001"
+                                           autocomplete="off" required="required"
+                                           t-att-value="values.get('equipment_code')"/>
+                                    <div class="form-text">
+                                        Nhập mã in trên nhãn thiết bị, ngay dưới mã QR.
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="mb-3">
+                                <label for="issue_type_id" class="form-label">Loại sự cố</label>
+                                <select id="issue_type_id" name="issue_type_id"
+                                        class="form-select" required="required">
+                                    <option value="">Chọn loại sự cố</option>
+                                    <option t-foreach="issue_types" t-as="issue_type"
+                                            t-att-value="issue_type['id']"
+                                            t-att-selected="issue_type['id'] == selected_issue_type_id">
+                                        <t t-out="issue_type['label']"/>
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">Mức ưu tiên</label>
+                                <select id="priority" name="priority" class="form-select"
+                                        required="required">
+                                    <option t-foreach="priorities" t-as="priority"
+                                            t-att-value="priority[0]"
+                                            t-att-selected="priority[0] == values.get('priority')">
+                                        <t t-out="priority[1]"/>
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label for="description" class="form-label">Mô tả sự cố</label>
+                                <textarea id="description" name="description" rows="5"
+                                          class="form-control" required="required">
+                                    <t t-out="values.get('description')"/>
+                                </textarea>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    Gửi yêu cầu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_support_request_detail" name="Chi tiết yêu cầu hỗ trợ">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <a href="/my/support-requests" class="btn btn-link px-0 mb-2">
+                    ← Danh sách yêu cầu
+                </a>
+                <h2 class="mb-4">
+                    <span t-field="ticket.name"/> - <span t-field="ticket.title"/>
+                </h2>
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Thiết bị</dt>
+                            <dd class="col-sm-8"><span t-field="ticket.equipment_id"/></dd>
+                            <dt class="col-sm-4">Loại sự cố</dt>
+                            <dd class="col-sm-8"><span t-field="ticket.issue_type_id"/></dd>
+                            <dt class="col-sm-4">Trạng thái</dt>
+                            <dd class="col-sm-8"><span t-out="state_label"/></dd>
+                            <dt class="col-sm-4">Mức ưu tiên</dt>
+                            <dd class="col-sm-8"><span t-field="ticket.priority"/></dd>
+                            <dt class="col-sm-4">Tiến độ</dt>
+                            <dd class="col-sm-8"><span t-out="progress_label"/></dd>
+                            <dt class="col-sm-4">Mô tả sự cố</dt>
+                            <dd class="col-sm-8"><span t-field="ticket.description"/></dd>
+                            <dt t-if="ticket.rejection_reason" class="col-sm-4">
+                                Lý do từ chối
+                            </dt>
+                            <dd t-if="ticket.rejection_reason" class="col-sm-8">
+                                <span t-field="ticket.rejection_reason"/>
+                            </dd>
+                            <dt t-if="ticket.result" class="col-sm-4">Kết quả xử lý</dt>
+                            <dd t-if="ticket.result" class="col-sm-8">
+                                <span t-field="ticket.result"/>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                <section t-if="ticket.progress_log_ids" class="mt-4">
+                    <h3>Lịch sử tiến độ</h3>
+                    <ul class="list-group">
+                        <li t-foreach="ticket.progress_log_ids" t-as="log"
+                            class="list-group-item">
+                            <strong><t t-out="progress_log_labels[log.id]"/></strong>
+                            <span class="ms-2" t-field="log.note"/>
+                            <small class="d-block text-muted mt-1">
+                                <span t-field="log.create_date"/>
+                            </small>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>
